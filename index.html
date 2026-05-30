@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHEN WEI — Artist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Noto+Serif+SC:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #0e0e0e; --white: #f2f0eb; --warm: #d4c9b0;
+      --gray: #666; --lgray: #aaa;
+      --font-d: 'Bebas Neue', sans-serif;
+      --font-m: 'Space Mono', monospace;
+      --font-s: 'Noto Serif SC', serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--black); color: var(--white); font-family: var(--font-m); overflow-x: hidden; cursor: none; }
+
+    .cursor { position: fixed; width: 8px; height: 8px; background: var(--white); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .25s,height .25s; mix-blend-mode: difference; }
+    .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(242,240,235,.35); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: all .18s ease; mix-blend-mode: difference; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 200; padding: 28px 40px; display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-family: var(--font-d); font-size: 22px; letter-spacing: .12em; color: var(--white); text-decoration: none; mix-blend-mode: difference; }
+    .menu-btn { font-family: var(--font-m); font-size: 10px; letter-spacing: .22em; color: var(--white); background: none; border: none; cursor: none; display: flex; align-items: center; gap: 12px; mix-blend-mode: difference; }
+    .menu-grid { display: grid; grid-template-columns: repeat(3,5px); gap: 3px; }
+    .menu-grid span { width: 5px; height: 5px; background: var(--white); display: block; }
+    .menu-grid span:nth-child(2),.menu-grid span:nth-child(4),.menu-grid span:nth-child(6),.menu-grid span:nth-child(8) { background: transparent; }
+
+    .overlay { position: fixed; inset: 0; background: var(--black); z-index: 190; display: flex; flex-direction: column; justify-content: center; padding: 100px 10vw 60px; transform: translateX(100%); transition: transform .75s cubic-bezier(.76,0,.24,1); }
+    .overlay.open { transform: translateX(0); }
+    .overlay a { display: block; font-family: var(--font-d); font-size: clamp(52px,9vw,110px); line-height: 1.05; color: var(--white); text-decoration: none; letter-spacing: .03em; border-bottom: 1px solid rgba(255,255,255,.08); padding: 16px 0; transition: color .2s,padding-left .3s; }
+    .overlay a:hover { color: var(--warm); padding-left: 20px; }
+    .overlay-foot { position: absolute; bottom: 40px; left: 10vw; right: 10vw; display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .18em; color: var(--gray); }
+
+    /* HERO */
+    .hero { position: relative; height: 100vh; background: var(--black); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+    .hero-bg { position: absolute; inset: 0; overflow: hidden; }
+    .hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center top; opacity: .55; transform: scale(1.04); transition: transform 12s ease; filter: grayscale(8%); }
+    .hero:hover .hero-bg img { transform: scale(1); }
+    .hero-vignette { position: absolute; inset: 0; background: linear-gradient(to top,rgba(14,14,14,.95) 0%,rgba(14,14,14,.3) 50%,rgba(14,14,14,.15) 100%),linear-gradient(to right,rgba(14,14,14,.4) 0%,transparent 40%,transparent 60%,rgba(14,14,14,.4) 100%); }
+    .hero-content { position: relative; z-index: 2; padding: 0 40px 48px; }
+    .hero-eyebrow { font-size: 10px; letter-spacing: .3em; color: var(--lgray); margin-bottom: 16px; }
+    .hero-title { font-family: var(--font-d); font-size: clamp(64px,14vw,180px); line-height: .88; letter-spacing: .03em; color: var(--white); }
+    .hero-sub { font-family: var(--font-m); font-size: 11px; letter-spacing: .2em; color: var(--lgray); margin-top: 20px; }
+    .hero-year { position: absolute; right: 40px; bottom: 52px; font-family: var(--font-d); font-size: clamp(28px,5vw,52px); letter-spacing: .08em; color: rgba(242,240,235,.18); z-index: 2; }
+    .scroll-line { position: absolute; bottom: 0; left: 40px; width: 1px; height: 64px; background: linear-gradient(to bottom,transparent,var(--white)); animation: scrollPulse 2.2s ease-in-out infinite; z-index: 2; }
+    @keyframes scrollPulse { 0%,100%{opacity:.3;transform:scaleY(.6) translateY(-30px);}50%{opacity:.9;transform:scaleY(1) translateY(0);} }
+
+    /* COLLAGE */
+    .collage-section { background: var(--black); position: relative; height: 100vh; overflow: hidden; }
+    .collage { position: relative; width: 100%; height: 100%; }
+    .collage-img { position: absolute; overflow: hidden; transition: transform .5s cubic-bezier(.34,1.2,.64,1); cursor: none; box-shadow: 0 8px 40px rgba(0,0,0,.6); }
+    .collage-img:hover { z-index: 20; }
+    .collage-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease,filter .4s; filter: grayscale(15%) brightness(.88); }
+    .collage-img:hover img { transform: scale(1.04); filter: grayscale(0%) brightness(1); }
+    .ci-caption { position: absolute; bottom: 0; left: 0; right: 0; padding: 28px 14px 14px; background: linear-gradient(transparent,rgba(0,0,0,.82)); opacity: 0; transition: opacity .35s; }
+    .collage-img:hover .ci-caption { opacity: 1; }
+    .ci-title { font-family: var(--font-s); font-size: 13px; color: var(--white); display: block; }
+    .ci-meta { font-family: var(--font-m); font-size: 9px; letter-spacing: .12em; color: var(--lgray); display: block; margin-top: 4px; }
+
+    .ci-1 { width: 30%; aspect-ratio: 4/5; top: 6%; left: 4%; transform: rotate(-1.5deg); }
+    .ci-2 { width: 25%; aspect-ratio: 5/6; top: 4%; right: 5%; transform: rotate(2deg); }
+    .ci-3 { width: 22%; aspect-ratio: 3/4; top: 40%; left: 27%; transform: rotate(-.8deg); }
+    .ci-4 { width: 38%; aspect-ratio: 5/4; bottom: 5%; right: 4%; transform: rotate(1deg); }
+    .ci-5 { width: 22%; aspect-ratio: 4/5; bottom: 7%; left: 5%; transform: rotate(-2.5deg); }
+
+    @media (max-width: 768px) {
+      .ci-1{width:56%;top:4%;left:2%;} .ci-2{width:38%;top:2%;right:2%;}
+      .ci-3{width:40%;top:46%;left:14%;} .ci-4{width:60%;aspect-ratio:5/4;bottom:3%;right:2%;} .ci-5{width:32%;bottom:5%;left:2%;}
+    }
+
+    /* WORKS */
+    .works { background: var(--black); }
+    .works-header { padding: 80px 40px 40px; border-top: 1px solid rgba(255,255,255,.07); display: flex; justify-content: space-between; align-items: baseline; }
+    .section-label { font-size: 10px; letter-spacing: .25em; color: var(--gray); }
+
+    .work-row { border-top: 1px solid rgba(255,255,255,.07); cursor: none; }
+    .work-row:last-child { border-bottom: 1px solid rgba(255,255,255,.07); }
+    .work-row-head { display: grid; grid-template-columns: 2fr 1fr 1fr; align-items: center; padding: 0 40px; min-height: 56px; transition: background .3s; position: relative; }
+    .work-row:hover .work-row-head { background: rgba(255,255,255,.025); }
+    .work-row-title { font-family: var(--font-s); font-size: clamp(20px,3.5vw,46px); color: var(--white); padding: 16px 0; transition: color .3s; }
+    .work-row.open .work-row-title { color: var(--warm); }
+    .work-row-year,.work-row-type { font-size: 10px; letter-spacing: .18em; color: var(--gray); }
+    .work-arrow { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--gray); transition: transform .4s,color .3s; line-height: 1; }
+    .work-row.open .work-arrow { transform: translateY(-50%) rotate(45deg); color: var(--warm); }
+
+    .work-sub { max-height: 0; overflow: hidden; transition: max-height .55s cubic-bezier(.76,0,.24,1); background: rgba(255,255,255,.02); }
+    .work-row.open .work-sub { max-height: 2000px; }
+
+    .sub-list { padding: 0 40px 28px; }
+    .sub-note { font-size: 9px; letter-spacing: .14em; color: var(--gray); padding: 8px 0 16px; font-style: italic; }
+
+    .sub-item { display: grid; grid-template-columns: 40px 1.8fr 1fr 1.2fr; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.04); gap: 16px; cursor: none; transition: background .2s; position: relative; }
+    .sub-item:last-child { border-bottom: none; }
+    .sub-item:hover { background: rgba(255,255,255,.03); }
+    .sub-item:hover .sub-name { color: var(--warm); }
+    .sub-num { font-family: var(--font-m); font-size: 9px; letter-spacing: .1em; color: rgba(102,102,102,.6); }
+    .sub-name { font-family: var(--font-s); font-size: 13px; color: rgba(242,240,235,.75); transition: color .2s; }
+    .sub-year { font-size: 9px; letter-spacing: .15em; color: var(--gray); }
+    .sub-size { font-size: 9px; letter-spacing: .1em; color: var(--gray); text-align: right; }
+    .sub-view { font-size: 8px; letter-spacing: .15em; color: var(--gray); position: absolute; right: 0; opacity: 0; transition: opacity .2s; }
+    .sub-item:hover .sub-view { opacity: 1; }
+
+    @media (max-width: 768px) {
+      .work-row-head{grid-template-columns:1fr auto;padding:0 24px;} .work-row-type{display:none;}
+      .sub-list{padding:0 24px 20px;} .sub-item{grid-template-columns:28px 1fr 1fr;} .sub-size{display:none;} .work-arrow{right:24px;}
+    }
+
+    /* LIGHTBOX */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.96); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .4s; padding: 80px 24px 40px; }
+    .lightbox.active { opacity: 1; pointer-events: all; }
+    .lb-img-wrap { position: relative; max-width: 88vw; max-height: 70vh; display: flex; align-items: center; justify-content: center; }
+    .lb-img-wrap img { max-width: 100%; max-height: 70vh; object-fit: contain; display: block; }
+    .lb-video-wrap { max-width: 88vw; max-height: 70vh; }
+    .lb-video-wrap video { max-width: 100%; max-height: 70vh; display: block; outline: none; }
+    .lb-placeholder { width: min(480px,80vw); height: min(360px,55vh); background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .lb-placeholder-icon { font-size: 28px; opacity: .25; }
+    .lb-placeholder-text { font-size: 9px; letter-spacing: .2em; color: var(--gray); }
+    .lb-meta { margin-top: 24px; text-align: center; }
+    .lb-title { font-family: var(--font-s); font-size: 16px; color: var(--white); display: block; margin-bottom: 6px; }
+    .lb-info { font-family: var(--font-m); font-size: 9px; letter-spacing: .15em; color: var(--gray); }
+    .lb-close { position: absolute; top: 28px; right: 32px; font-family: var(--font-m); font-size: 10px; letter-spacing: .2em; color: var(--lgray); background: none; border: none; cursor: none; transition: color .2s; }
+    .lb-close:hover { color: var(--white); }
+    .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); font-size: 22px; color: rgba(255,255,255,.3); background: none; border: none; cursor: none; padding: 20px; transition: color .2s; }
+    .lb-nav:hover { color: var(--white); }
+    .lb-prev { left: 8px; }
+    .lb-next { right: 8px; }
+    .lb-counter { position: absolute; top: 32px; left: 50%; transform: translateX(-50%); font-family: var(--font-m); font-size: 9px; letter-spacing: .2em; color: var(--gray); }
+
+    /* ABOUT */
+    .about { background: var(--white); color: var(--black); padding: 120px 40px 100px; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 80px; align-items: start; }
+    .about-name { font-family: var(--font-d); font-size: clamp(52px,9vw,110px); line-height: .9; letter-spacing: .04em; color: var(--black); }
+    .about-name .outline { -webkit-text-stroke: 2px var(--black); color: transparent; }
+    .about-edu { margin-top: 48px; border-top: 1px solid rgba(0,0,0,.12); padding-top: 24px; }
+    .about-edu p { font-family: var(--font-m); font-size: 10px; letter-spacing: .16em; line-height: 2; color: #555; }
+    .about-bio { font-family: var(--font-s); font-size: 15px; line-height: 2; color: #2a2a2a; margin-bottom: 40px; }
+    .about-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { font-family: var(--font-m); font-size: 9px; letter-spacing: .18em; padding: 7px 14px; border: 1px solid rgba(0,0,0,.25); color: #333; }
+    @media (max-width: 768px) { .about{padding:80px 24px;} .about-grid{grid-template-columns:1fr;gap:48px;} }
+
+    /* CONTACT */
+    .contact { background: var(--black); padding: 160px 40px 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; text-align: center; }
+
+    /* Main text: Bebas Neue, large, like CHEN WEI */
+    .contact-main {
+      font-family: var(--font-d);
+      font-size: clamp(52px, 10vw, 130px);
+      line-height: .92;
+      letter-spacing: .04em;
+      color: var(--white);
+      margin-bottom: 80px;
+    }
+
+    .contact-links-row { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+    .contact-link-item { font-family: var(--font-m); font-size: clamp(14px,2vw,20px); letter-spacing: .12em; color: var(--warm); text-decoration: none; border-bottom: 1px solid rgba(212,201,176,.35); padding-bottom: 5px; transition: opacity .3s; }
+    .contact-link-item:hover { opacity: .6; }
+    @media (max-width: 768px) { .contact{padding:100px 24px 80px;} .contact-main{font-size:clamp(44px,12vw,80px);} }
+
+    footer { background: var(--black); border-top: 1px solid rgba(255,255,255,.06); padding: 24px 40px; display: flex; justify-content: space-between; align-items: center; }
+    footer .f-logo { font-family: var(--font-d); font-size: 18px; letter-spacing: .1em; color: var(--white); }
+    footer .f-copy { font-size: 9px; letter-spacing: .18em; color: var(--gray); }
+
+    .fade-in { opacity: 0; transform: translateY(28px); transition: opacity .9s ease,transform .9s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) { nav{padding:20px 24px;} .hero-content{padding:0 24px 40px;} .hero-year{right:24px;} .scroll-line{left:24px;} .works-header{padding:48px 24px 32px;} footer{padding:20px 24px;} }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="#" class="logo">CHEN WEI</a>
+  <button class="menu-btn" id="menuBtn">
+    MENU
+    <div class="menu-grid">
+      <span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+    </div>
+  </button>
+</nav>
+
+<div class="overlay" id="overlay">
+  <a href="#works" onclick="closeMenu()">WORKS</a>
+  <a href="#about" onclick="closeMenu()">ABOUT</a>
+  <a href="#contact" onclick="closeMenu()">CONTACT</a>
+  <div class="overlay-foot">
+    <span>© 2026 CHEN WEI</span><span>杭州</span><span>AVAILABLE</span>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lbClose">✕ &nbsp;CLOSE</button>
+  <div class="lb-counter" id="lbCounter"></div>
+  <button class="lb-nav lb-prev" id="lbPrev">←</button>
+  <button class="lb-nav lb-next" id="lbNext">→</button>
+  <div id="lbContent"></div>
+  <div class="lb-meta">
+    <span class="lb-title" id="lbTitle"></span>
+    <span class="lb-info" id="lbInfo"></span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"><img src="work1.jpeg" alt="较重的会在下方" id="heroBg"></div>
+  <div class="hero-vignette"></div>
+  <div class="hero-content fade-in visible">
+    <p class="hero-eyebrow">ARTIST — PAINTER</p>
+    <h1 class="hero-title">CHEN<br>WEI</h1>
+    <p class="hero-sub">较重的会在下方 &nbsp;·&nbsp; 2025 &nbsp;·&nbsp; 50×40cm</p>
+  </div>
+  <div class="hero-year">2024–2026</div>
+  <div class="scroll-line"></div>
+</section>
+
+<!-- COLLAGE -->
+<section class="collage-section">
+  <div class="collage">
+    <div class="collage-img ci-1"><img src="work1.jpeg" alt="较重的会在下方"><div class="ci-caption"><span class="ci-title">《较重的会在下方》</span><span class="ci-meta">2025 · 50×40cm</span></div></div>
+    <div class="collage-img ci-2"><img src="work2.jpeg" alt="单纯"><div class="ci-caption"><span class="ci-title">《单纯》</span><span class="ci-meta">2025 · 50×60cm</span></div></div>
+    <div class="collage-img ci-3"><img src="work3.jpeg" alt="This Is How We Imagined a Horse"><div class="ci-caption"><span class="ci-title">《This Is How We Imagined a Horse》</span><span class="ci-meta">2026 · 30×40cm</span></div></div>
+    <div class="collage-img ci-4"><img src="work4.jpeg" alt="无法攀登"><div class="ci-caption"><span class="ci-title">《无法攀登》</span><span class="ci-meta">2026 · 120×168cm</span></div></div>
+    <div class="collage-img ci-5"><img src="work5.jpeg" alt="禁止掉头"><div class="ci-caption"><span class="ci-title">《禁止掉头》</span><span class="ci-meta">2026 · 120×90cm</span></div></div>
+  </div>
+</section>
+
+<!-- WORKS -->
+<section class="works" id="works">
+  <div class="works-header fade-in">
+    <span class="section-label">SELECTED WORKS</span>
+    <span class="section-label">2023 — 2026</span>
+  </div>
+
+  <!-- 版画 (序号 06–11, 跳过 01–05 拼贴墙) -->
+  <div class="work-row fade-in" onclick="toggleRow(this)">
+    <div class="work-row-head">
+      <div class="work-row-title">《版画》</div>
+      <div class="work-row-year">2023–2026</div>
+      <div class="work-row-type">版画</div>
+      <span class="work-arrow">+</span>
+    </div>
+    <div class="work-sub"><div class="sub-list">
+      <div class="sub-item" onclick="openLb(event,5)"><span class="sub-num">06</span><span class="sub-name">《你看见它了吗，那里有我的家》</span><span class="sub-year">2026</span><span class="sub-size">铜版画 · 27×20cm · 共3版</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,6)"><span class="sub-num">07</span><span class="sub-name">《宠物》</span><span class="sub-year">2023</span><span class="sub-size">铜版画 · 14.3×11cm · 共5版</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,7)"><span class="sub-num">08</span><span class="sub-name">《撕扯的影子》</span><span class="sub-year">2023</span><span class="sub-size">铜版画 · 13×19.5cm · 共5版</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,8)"><span class="sub-num">09</span><span class="sub-name">《即便是液体也可以风干站立》</span><span class="sub-year">2023</span><span class="sub-size">铜版画 · 18.9×13.8cm · 共3版</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,9)"><span class="sub-num">10</span><span class="sub-name">《回忆拼图》</span><span class="sub-year">2023</span><span class="sub-size">铜版画 · 18.9×25.8cm · 共3版</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,10)"><span class="sub-num">11</span><span class="sub-name">《连环叙事》</span><span class="sub-year">2023</span><span class="sub-size">综合版画 · 25×32cm · 独幅</span><span class="sub-view">VIEW →</span></div>
+    </div></div>
+  </div>
+
+  <!-- 记忆的线索 (12–16) -->
+  <div class="work-row fade-in" onclick="toggleRow(this)">
+    <div class="work-row-head">
+      <div class="work-row-title">《记忆的线索》</div>
+      <div class="work-row-year">2024–2025</div>
+      <div class="work-row-type">木板喷枪画</div>
+      <span class="work-arrow">+</span>
+    </div>
+    <div class="work-sub"><div class="sub-list">
+      <div class="sub-item" onclick="openLb(event,11)"><span class="sub-num">12</span><span class="sub-name">《回忆录》</span><span class="sub-year">2024</span><span class="sub-size">木板喷枪画 · 80×100cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,12)"><span class="sub-num">13</span><span class="sub-name">《花园》</span><span class="sub-year">2024</span><span class="sub-size">木板喷枪画 · 40×40cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,13)"><span class="sub-num">14</span><span class="sub-name">《蜘蛛云》</span><span class="sub-year">2024</span><span class="sub-size">木板喷枪画 · 80×30cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,14)"><span class="sub-num">15</span><span class="sub-name">《梦境》</span><span class="sub-year">2024</span><span class="sub-size">木板喷枪画 · 60×60cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,15)"><span class="sub-num">16</span><span class="sub-name">《Tailor》</span><span class="sub-year">2025</span><span class="sub-size">木板喷枪画 · 40×40cm</span><span class="sub-view">VIEW →</span></div>
+    </div></div>
+  </div>
+
+  <!-- 红警 (17–19) -->
+  <div class="work-row fade-in" onclick="toggleRow(this)">
+    <div class="work-row-head">
+      <div class="work-row-title">《红警》系列</div>
+      <div class="work-row-year">2024</div>
+      <div class="work-row-type">木板喷枪画</div>
+      <span class="work-arrow">+</span>
+    </div>
+    <div class="work-sub"><div class="sub-list">
+      <p class="sub-note">参展：环球同此凉热·练习1（中国美院跨媒体艺术学院主办，2024）</p>
+      <div class="sub-item" onclick="openLb(event,16)"><span class="sub-num">17</span><span class="sub-name">《我遗忘的》</span><span class="sub-year">2024</span><span class="sub-size">木板喷枪画 · 50×100cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,17)"><span class="sub-num">18</span><span class="sub-name">《指令》</span><span class="sub-year">2024</span><span class="sub-size">木板喷枪画 · 30×50cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,18)"><span class="sub-num">19</span><span class="sub-name">《您获胜了》</span><span class="sub-year">2024</span><span class="sub-size">木板喷枪画 · 40×40cm</span><span class="sub-view">VIEW →</span></div>
+    </div></div>
+  </div>
+
+  <!-- ??? (20–23) -->
+  <div class="work-row fade-in" onclick="toggleRow(this)">
+    <div class="work-row-head">
+      <div class="work-row-title">《？？？》</div>
+      <div class="work-row-year">2025–2026</div>
+      <div class="work-row-type">木板喷枪画</div>
+      <span class="work-arrow">+</span>
+    </div>
+    <div class="work-sub"><div class="sub-list">
+      <div class="sub-item" onclick="openLb(event,19)"><span class="sub-num">20</span><span class="sub-name">《Beta》</span><span class="sub-year">2025</span><span class="sub-size">木板喷枪画 · 15×20cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,20)"><span class="sub-num">21</span><span class="sub-name">《草夜》</span><span class="sub-year">2025</span><span class="sub-size">木板喷枪画 · 20×20cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,21)"><span class="sub-num">22</span><span class="sub-name">《互为条件》</span><span class="sub-year">2025</span><span class="sub-size">木板喷枪画 · 30×30cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,22)"><span class="sub-num">23</span><span class="sub-name">《游林》</span><span class="sub-year">2026</span><span class="sub-size">木板喷枪画 · 20×40cm</span><span class="sub-view">VIEW →</span></div>
+    </div></div>
+  </div>
+
+  <!-- Nonverbal Communication (24–30, 含禁止掉头) -->
+  <div class="work-row fade-in" onclick="toggleRow(this)">
+    <div class="work-row-head">
+      <div class="work-row-title">《Nonverbal Communication》</div>
+      <div class="work-row-year">2025–2026</div>
+      <div class="work-row-type">绘画</div>
+      <span class="work-arrow">+</span>
+    </div>
+    <div class="work-sub"><div class="sub-list">
+      <div class="sub-item" onclick="openLb(event,0)"><span class="sub-num">24</span><span class="sub-name">《较重的会在下方》</span><span class="sub-year">2025</span><span class="sub-size">木板喷枪·丙烯 · 50×40cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,23)"><span class="sub-num">25</span><span class="sub-name">《无处着陆》</span><span class="sub-year">2025</span><span class="sub-size">木板喷枪画 · 30×40cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,1)"><span class="sub-num">26</span><span class="sub-name">《单纯》</span><span class="sub-year">2025</span><span class="sub-size">木板喷枪·油画颜料 · 50×60cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,24)"><span class="sub-num">27</span><span class="sub-name">《草夜2》</span><span class="sub-year">2025</span><span class="sub-size">木板喷枪·油画颜料 · 50×60cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,3)"><span class="sub-num">28</span><span class="sub-name">《无法攀登》</span><span class="sub-year">2026</span><span class="sub-size">布面丙烯·水性漆 · 120×168cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,2)"><span class="sub-num">29</span><span class="sub-name">《This Is How We Imagined a Horse》</span><span class="sub-year">2026</span><span class="sub-size">木板喷枪画 · 30×40cm</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,4)"><span class="sub-num">30</span><span class="sub-name">《禁止掉头》</span><span class="sub-year">2026</span><span class="sub-size">布面丙烯·水性漆 · 120×90cm</span><span class="sub-view">VIEW →</span></div>
+    </div></div>
+  </div>
+
+  <!-- 影像 (31–34, video) -->
+  <div class="work-row fade-in" onclick="toggleRow(this)">
+    <div class="work-row-head">
+      <div class="work-row-title">影像</div>
+      <div class="work-row-year">2024–2026</div>
+      <div class="work-row-type">影像</div>
+      <span class="work-arrow">+</span>
+    </div>
+    <div class="work-sub"><div class="sub-list">
+      <div class="sub-item" onclick="openLb(event,25)"><span class="sub-num">31</span><span class="sub-name">《春风吹又生情》</span><span class="sub-year">2024</span><span class="sub-size">逐帧动画 · 1min 53s</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,26)"><span class="sub-num">32</span><span class="sub-name">《小猫》</span><span class="sub-year">2024</span><span class="sub-size">逐帧动画</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,27)"><span class="sub-num">33</span><span class="sub-name">《月球无信号》</span><span class="sub-year">2024</span><span class="sub-size">影像 · 2min 27s</span><span class="sub-view">VIEW →</span></div>
+      <div class="sub-item" onclick="openLb(event,28)"><span class="sub-num">34</span><span class="sub-name">《隧道》</span><span class="sub-year">2026</span><span class="sub-size">影像 · 1min 57s</span><span class="sub-view">VIEW →</span></div>
+    </div></div>
+  </div>
+
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-grid">
+    <div class="about-left fade-in">
+      <div class="about-name">CHEN<br><span class="outline">WEI</span></div>
+      <div class="about-edu">
+        <p>2024 中国美术学院 · 版画系 · 学士</p>
+        <p>2024–至今 中国美术学院</p>
+        <p>跨媒体艺术学院 · 硕士在读</p>
+        <p style="margin-top:12px;">所在地 &nbsp;杭州</p>
+      </div>
+    </div>
+    <div class="about-right fade-in">
+      <p class="about-bio">
+        我一直在画同一件事：那层我们看不见、却无时无刻不在看的东西。<br><br>
+        不是现实本身，而是现实抵达我们之前经过的那道过滤——由语言、符号、权力、习惯共同编织的中介结构。它决定什么可以被看见，什么以什么面貌被看见，什么被系统性地排除在视野之外。我的工作是让这道过滤本身成为图像。<br><br>
+        这个问题从认知开始。我不画马，我画"我们如何想象马"——用二进制编码和手影，在对象缺席的地方暴露符号的运作机制。我们对爱情、战争、自由的认知，大多也是这样被建构的：先于经验存在的模板，悄悄替代了经验本身。<br><br>
+        然后我开始关注这套建构机制背后的权力逻辑。电子游戏给了我一个现成的隐喻系统：战争迷雾不是战场，是认知边界本身——系统决定你能看见什么，你对黑暗一无所知却以为这就是全部。胜利提示出现在蘑菇云下方，毁灭被语言格式化为成就。<br><br>
+        近作里我把这个问题拉回身体。攀登的岩点被钉在会飘动的布上——载体本身不稳定，所有努力因此悬空。路标在废墟前仍然强制指向，但它指向的现实已经不存在了。<br><br>
+        在技法上，我刻意抹去笔触，用平滑的表面制造一种"这就是事实"的视觉质感。中介结构最有力的时刻，正是它看起来最自然、最不像建构的时刻。
+      </p>
+      <div class="about-tags">
+        <span class="tag">绘画</span>
+        <span class="tag">影像</span>
+        <span class="tag">声音</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-main fade-in">
+    FOR COLLABORATION<br>&amp; RESIDENCY<br>INQUIRIES
+  </div>
+  <div class="contact-links-row fade-in">
+    <a href="mailto:chenbu_2@qq.com" class="contact-link-item">chenbu_2@qq.com</a>
+    <a href="https://www.instagram.com/chenbu_2" target="_blank" rel="noopener" class="contact-link-item">INSTAGRAM &nbsp;@chenbu_2</a>
+  </div>
+</section>
+
+<footer>
+  <div class="f-logo">CHEN WEI</div>
+  <div class="f-copy">© 2026 COPYRIGHT CHEN WEI</div>
+</footer>
+
+<script>
+  // All 29 works indexed 0–28
+  // 0–4: collage wall works (work1–5)
+  // 5–24: listed paintings (work6–25)
+  // 25–28: videos (video1–4)
+  const WORKS = [
+    {title:'《较重的会在下方》',   info:'木板喷枪·丙烯 · 50×40cm · 2025', src:'work1.jpeg',  type:'img'},
+    {title:'《单纯》',             info:'木板喷枪·油画颜料 · 50×60cm · 2025', src:'work2.jpeg',  type:'img'},
+    {title:'《This Is How We Imagined a Horse》', info:'木板喷枪画 · 30×40cm · 2026', src:'work3.jpeg',  type:'img'},
+    {title:'《无法攀登》',         info:'布面丙烯·水性漆 · 120×168cm · 2026', src:'work4.jpeg',  type:'img'},
+    {title:'《禁止掉头》',         info:'布面丙烯·水性漆 · 120×90cm · 2026', src:'work5.jpeg',  type:'img'},
+    {title:'《你看见它了吗，那里有我的家》', info:'铜版画 · 27×20cm · 2026 · 共3版', src:'work6.jpeg',  type:'img'},
+    {title:'《宠物》',             info:'铜版画 · 14.3×11cm · 2023 · 共5版', src:'work7.jpeg',  type:'img'},
+    {title:'《撕扯的影子》',       info:'铜版画 · 13×19.5cm · 2023 · 共5版', src:'work8.jpeg',  type:'img'},
+    {title:'《即便是液体也可以风干站立》', info:'铜版画 · 18.9×13.8cm · 2023 · 共3版', src:'work9.jpeg',  type:'img'},
+    {title:'《回忆拼图》',         info:'铜版画 · 18.9×25.8cm · 2023 · 共3版', src:'work10.jpeg', type:'img'},
+    {title:'《连环叙事》',         info:'综合版画 · 25×32cm · 2023 · 独幅', src:'work11.jpeg', type:'img'},
+    {title:'《回忆录》',           info:'木板喷枪画 · 80×100cm · 2024', src:'work12.jpeg', type:'img'},
+    {title:'《花园》',             info:'木板喷枪画 · 40×40cm · 2024', src:'work13.jpeg', type:'img'},
+    {title:'《蜘蛛云》',           info:'木板喷枪画 · 80×30cm · 2024', src:'work14.jpeg', type:'img'},
+    {title:'《梦境》',             info:'木板喷枪画 · 60×60cm · 2024', src:'work15.jpeg', type:'img'},
+    {title:'《Tailor》',           info:'木板喷枪画 · 40×40cm · 2025', src:'work16.jpeg', type:'img'},
+    {title:'《我遗忘的》',         info:'木板喷枪画 · 50×100cm · 2024', src:'work17.jpeg', type:'img'},
+    {title:'《指令》',             info:'木板喷枪画 · 30×50cm · 2024', src:'work18.jpeg', type:'img'},
+    {title:'《您获胜了》',         info:'木板喷枪画 · 40×40cm · 2024', src:'work19.jpeg', type:'img'},
+    {title:'《Beta》',             info:'木板喷枪画 · 15×20cm · 2025', src:'work20.jpeg', type:'img'},
+    {title:'《草夜》',             info:'木板喷枪画 · 20×20cm · 2025', src:'work21.jpeg', type:'img'},
+    {title:'《互为条件》',         info:'木板喷枪画 · 30×30cm · 2025', src:'work22.jpeg', type:'img'},
+    {title:'《游林》',             info:'木板喷枪画 · 20×40cm · 2026', src:'work23.jpeg', type:'img'},
+    {title:'《无处着陆》',         info:'木板喷枪画 · 30×40cm · 2025', src:'work24.jpeg', type:'img'},
+    {title:'《草夜2》',            info:'木板喷枪·油画颜料 · 50×60cm · 2025', src:'work25.jpeg', type:'img'},
+    {title:'《春风吹又生情》',     info:'逐帧动画 · 1min 53s · 2024', src:'video1.mp4',  type:'video'},
+    {title:'《小猫》',             info:'逐帧动画 · 2024', src:'video2.mp4',  type:'video'},
+    {title:'《月球无信号》',       info:'影像 · 2min 27s · 2024', src:'video3.mp4',  type:'video'},
+    {title:'《隧道》',             info:'影像 · 1min 57s · 2026', src:'video4.mp4',  type:'video'},
+  ];
+
+  // Cursor
+  const cur=document.getElementById('cursor'), ring=document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+  (function a(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(a);})();
+  document.querySelectorAll('a,button,.work-row,.collage-img,.sub-item').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cur.style.width='16px';cur.style.height='16px';ring.style.width='56px';ring.style.height='56px';});
+    el.addEventListener('mouseleave',()=>{cur.style.width='8px';cur.style.height='8px';ring.style.width='36px';ring.style.height='36px';});
+  });
+
+  // Menu
+  const overlay=document.getElementById('overlay');
+  let menuOpen=false;
+  document.getElementById('menuBtn').addEventListener('click',()=>{menuOpen=!menuOpen;overlay.classList.toggle('open',menuOpen);});
+  function closeMenu(){menuOpen=false;overlay.classList.remove('open');}
+
+  // Parallax
+  window.addEventListener('scroll',()=>{document.getElementById('heroBg').style.transform=`scale(1.04) translateY(${window.scrollY*.18}px)`;},{passive:true});
+
+  // Works accordion
+  function toggleRow(row){
+    const isOpen=row.classList.contains('open');
+    document.querySelectorAll('.work-row.open').forEach(r=>r.classList.remove('open'));
+    if(!isOpen) row.classList.add('open');
+  }
+
+  // Lightbox
+  const lb=document.getElementById('lightbox');
+  const lbContent=document.getElementById('lbContent');
+  const lbTitle=document.getElementById('lbTitle');
+  const lbInfo=document.getElementById('lbInfo');
+  const lbCounter=document.getElementById('lbCounter');
+  let currentIdx=0;
+
+  function openLb(e,idx){
+    e.stopPropagation();
+    currentIdx=idx;
+    renderLb();
+    lb.classList.add('active');
+    document.body.style.overflow='hidden';
+  }
+
+  function renderLb(){
+    const w=WORKS[currentIdx];
+    lbTitle.textContent=w.title;
+    lbInfo.textContent=w.info;
+    lbCounter.textContent=(currentIdx+1)+' / '+WORKS.length;
+
+    // Stop any playing video
+    const oldVideo=lbContent.querySelector('video');
+    if(oldVideo){oldVideo.pause();oldVideo.src='';}
+    lbContent.innerHTML='';
+
+    if(w.type==='video'){
+      const wrap=document.createElement('div');
+      wrap.className='lb-video-wrap';
+      const v=document.createElement('video');
+      v.src=w.src; v.controls=true; v.autoplay=false;
+      v.style.maxWidth='88vw'; v.style.maxHeight='70vh';
+      wrap.appendChild(v);
+      lbContent.appendChild(wrap);
+    } else {
+      const wrap=document.createElement('div');
+      wrap.className='lb-img-wrap';
+      const img=new Image();
+      img.alt=w.title;
+      img.style.maxWidth='100%'; img.style.maxHeight='70vh'; img.style.objectFit='contain'; img.style.display='block';
+      img.onload=()=>{ placeholder.style.display='none'; img.style.display='block'; };
+      img.onerror=()=>{ img.style.display='none'; placeholder.style.display='flex'; };
+      img.src=w.src;
+      const placeholder=document.createElement('div');
+      placeholder.className='lb-placeholder';
+      placeholder.innerHTML='<span class="lb-placeholder-icon">◻</span><span class="lb-placeholder-text">IMAGE NOT YET UPLOADED</span>';
+      wrap.appendChild(placeholder);
+      wrap.appendChild(img);
+      lbContent.appendChild(wrap);
+    }
+  }
+
+  function closeLb(){
+    const v=lbContent.querySelector('video');
+    if(v){v.pause();v.src='';}
+    lb.classList.remove('active');
+    document.body.style.overflow='';
+  }
+
+  document.getElementById('lbClose').addEventListener('click',closeLb);
+  lb.addEventListener('click',e=>{if(e.target===lb)closeLb();});
+  document.getElementById('lbPrev').addEventListener('click',e=>{e.stopPropagation();currentIdx=(currentIdx-1+WORKS.length)%WORKS.length;renderLb();});
+  document.getElementById('lbNext').addEventListener('click',e=>{e.stopPropagation();currentIdx=(currentIdx+1)%WORKS.length;renderLb();});
+  document.addEventListener('keydown',e=>{
+    if(!lb.classList.contains('active'))return;
+    if(e.key==='Escape')closeLb();
+    if(e.key==='ArrowLeft'){currentIdx=(currentIdx-1+WORKS.length)%WORKS.length;renderLb();}
+    if(e.key==='ArrowRight'){currentIdx=(currentIdx+1)%WORKS.length;renderLb();}
+  });
+
+  // Fade in
+  const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.1});
+  document.querySelectorAll('.fade-in').forEach(el=>{if(!el.classList.contains('visible'))obs.observe(el);});
+</script>
+</body>
+</html>
